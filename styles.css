@@ -105,6 +105,9 @@ h1 em { color: var(--orange); font-style: italic; }
 .topic-card.em-featured { background: #0a1630; border-color: #0a1630; }
 .topic-card.em-featured .topic-label { color: #5aa0ff; }
 .topic-card.em-featured:hover .topic-arrow { color: #0a1630; background: #5aa0ff; }
+.topic-card.pstack-featured { grid-column: 1 / -1; background: #b8541a; border-color: #b8541a; }
+.topic-card.pstack-featured .topic-label { color: #ffe066; }
+.topic-card.pstack-featured:hover .topic-arrow { color: #b8541a; background: #ffd8a8; }
 .topic-number { font-family: "Playfair Display", serif; font-size: 42px; }
 .topic-content { align-self: end; }
 .topic-label { margin-bottom: 12px; color: var(--orange); }

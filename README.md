@@ -1,6 +1,6 @@
 # MASTER
 
-Patrick 的個人學習知識庫，目前包含十八個主題：
+Patrick 的個人學習知識庫，目前包含二十一個主題：
 
 - 「Python 資料結構與經典演算法」：兩階段、16 個單元與 131 堂獨立課程。
 - 「零基礎韓文」：五階段、26 個單元與 143 堂獨立課程，支援中文、RR 羅馬拼音與網站內建發音。
@@ -22,6 +22,7 @@ Patrick 的個人學習知識庫，目前包含十八個主題：
 - 「蝕刻實務介紹」：16 張 three.js 3D 動畫 GIF（不編號、可穿插使用）：BT / ME / OE 三個步驟、first wafer effect、season、腔壁沉積漂移、WAC、coupon test、剝落微粒與記憶效應、RF 傳輸與老化、macro / micro loading、ESC 溫度效應、Hydra 多區溫控 by-site 補償、pulsing 的好處、endpoint（OES）、常見輪廓缺陷，最後是三個 Take Away 總結。
 - 「電漿源 ICP / CCP / ECR / Remote」：6 張 three.js 3D 動畫 GIF 一頁對照：ICP（側繞式與平面 TCP）、CCP、ECR、Remote plasma 的電子加熱方式、電漿分布與用途，以及不點電漿的純化學氣相蝕刻。
 - 「潮汐大冒險」：給小朋友看的約 3 分 40 秒、9 段 MP4 動畫影片，海浪寶寶「浪浪」和月亮姐姐、地球哥哥介紹漲潮退潮、月亮引力、一天兩次潮汐、大潮小潮、潮間帶小生物與海邊安全，結尾有小問答，附中文 TTS 旁白與字幕。
+- 「小薯指揮官的 pstack 大冒險」：約 9 分鐘、15 段的可愛風 MP4 動畫解說，馬鈴薯總指揮「小薯」介紹 pstack（Cursor 外掛，也能裝在 Claude Code）的四層結構、/setup-pstack、/poteto-mode 的 7 個步驟、5 座島上的 23 本劇本與島上規則，並用修 bug 與新功能兩個例子走完整個流程，附中文語音旁白與字幕。
 
 ## 頁面
 
@@ -74,6 +75,7 @@ Patrick 的個人學習知識庫，目前包含十八個主題：
 - `plasma-sources/index.html`：電漿源主題頁（單頁 6 張 GIF 與比較表；網頁顯示 `gifs/preview/` 預覽，下載按鈕提供 `gifs/` 的 1080P 原檔）
 - `moon-phases/index.html`：月亮為什麼會有圓缺 3D 線條兒童動畫影片（Canvas 自製 3D 投影，不用外部套件）
 - `tides/index.html`：潮汐大冒險兒童動畫影片（MP4 播放器、段落跳轉、安全守則與旁白全文；網址加 `?t=秒數` 可直接跳到某個畫面；製作原始檔與重新產生方式見 `tides/README.md`）
+- `pstack/index.html`：小薯指揮官的 pstack 大冒險動畫影片（MP4 播放器、五座島劇本地圖、段落跳轉與旁白全文；網址加 `?t=秒數` 可直接跳到某個畫面；製作原始檔與重新產生方式見 `pstack/README.md`）
 
 ## 內容維護
 
