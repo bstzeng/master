@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f7f5ee" />
     <meta
       name="description"
-      content="用 15 個可旋轉的 3D 教學模型，從心臟、肺與腎元，探索到 DNA 複製、ATP 合成與細胞分裂。"
+      content="用 23 個可旋轉的 3D 教學模型，從心臟、肺與腎元，探索到 DNA 複製、ATP 合成、減數分裂與胚胎著床。"
     />
     <title>人體生命機制 3D 動畫圖書館｜MASTER</title>
     <link rel="stylesheet" href="atlas.css" />
@@ -28,7 +28,7 @@
             <p class="lead">
               從心臟的一次收縮，到細胞裡的一次能量轉換。旋轉模型、切入剖面，逐步觀察身體如何運作。
             </p>
-            <a class="primary" href="#library">瀏覽 15 個機制 <b aria-hidden="true">↓</b></a>
+            <a class="primary" href="#library">瀏覽 23 個機制 <b aria-hidden="true">↓</b></a>
           </div>
           <a class="hero-plate plate" href="#heart" aria-label="探索心臟與單向血流"
             ><canvas id="hero-canvas" aria-hidden="true"></canvas
@@ -41,9 +41,12 @@
           <div class="library-head">
             <h2 id="library-title">機制索引</h2>
             <div class="filters" aria-label="篩選機制">
-              <button data-filter="all" aria-pressed="true">全部 <small>15</small></button
+              <button data-filter="all" aria-pressed="true">全部 <small>23</small></button
               ><button data-filter="organ" aria-pressed="false">器官 <small>6</small></button
-              ><button data-filter="cell" aria-pressed="false">細胞與分子 <small>9</small></button>
+              ><button data-filter="cell" aria-pressed="false">細胞與分子 <small>12</small></button>
+              <button data-filter="reproduction" aria-pressed="false">
+                生殖與發育 <small>5</small>
+              </button>
             </div>
           </div>
           <div id="cards"></div>
@@ -79,6 +82,22 @@
               <h2 id="step-title"></h2>
               <p id="step-copy"></p>
             </div>
+            <fieldset id="carbon-choice" class="study-control" hidden>
+              <legend>追蹤哪一個碳？</legend>
+              <div class="atom-buttons"></div>
+            </fieldset>
+            <div id="cycle-chart" class="study-control" hidden>
+              <label for="cycle-day"
+                >週期時間軸 <output id="cycle-output" for="cycle-day"></output
+              ></label>
+              <svg viewBox="0 0 280 76" role="img" aria-label="四種荷爾蒙在示例週期中的相對變化">
+                <g id="curves"></g>
+                <line id="day-marker" y1="3" y2="70" stroke="#273c34" stroke-dasharray="2 2" />
+              </svg>
+              <div id="curve-legend"></div>
+              <input id="cycle-day" type="range" min="1" max="28" step="0.1" value="1" />
+              <small>28 天示例。曲線各自呈現相對高低；週期長度與排卵日因人而異。</small>
+            </div>
             <div class="transport">
               <button class="primary" id="play">播放動畫</button><button id="replay">↺ 重播</button>
             </div>
@@ -89,10 +108,11 @@
         </div>
         <div class="after">
           <p>延伸閱讀　<a id="source" target="_blank" rel="noopener"></a></p>
+          <a id="related" hidden></a>
           <a href="#library">查看其他機制 ↗</a>
         </div>
       </section>
-      <noscript>請開啟 JavaScript，以瀏覽並操作 15 個 3D 模型。</noscript>
+      <noscript>請開啟 JavaScript，以瀏覽並操作 23 個 3D 模型。</noscript>
     </main>
     <footer class="wrap"><span>MASTER</span><span>人體生命機制 3D 動畫圖書館</span></footer>
   </body>
