@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ee" />
+    <meta
+      name="description"
+      content="用 15 個可旋轉的 3D 教學模型，從心臟、肺與腎元，探索到 DNA 複製、ATP 合成與細胞分裂。"
+    />
+    <title>人體生命機制 3D 動畫圖書館｜MASTER</title>
+    <link rel="stylesheet" href="atlas.css" />
+    <script type="module" src="atlas.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <a class="brand" href="../index.html"><i></i> MASTER</a><span></span
+        ><a href="#library">動畫圖書館</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="catalogue">
+        <div class="intro">
+          <div class="intro-copy">
+            <p class="eyebrow">Human physiology atlas</p>
+            <h1>人體生命機制<br /><em>3D 動畫圖書館</em></h1>
+            <p class="lead">
+              從心臟的一次收縮，到細胞裡的一次能量轉換。旋轉模型、切入剖面，逐步觀察身體如何運作。
+            </p>
+            <a class="primary" href="#library">瀏覽 15 個機制 <b aria-hidden="true">↓</b></a>
+          </div>
+          <a class="hero-plate plate" href="#heart" aria-label="探索心臟與單向血流"
+            ><canvas id="hero-canvas" aria-hidden="true"></canvas
+            ><span class="feature-caption"
+              ><small>器官模型</small><strong>心臟與單向血流</strong></span
+            ><span class="open-icon" aria-hidden="true">↗</span></a
+          >
+        </div>
+        <section id="library" aria-labelledby="library-title">
+          <div class="library-head">
+            <h2 id="library-title">機制索引</h2>
+            <div class="filters" aria-label="篩選機制">
+              <button data-filter="all" aria-pressed="true">全部 <small>15</small></button
+              ><button data-filter="organ" aria-pressed="false">器官 <small>6</small></button
+              ><button data-filter="cell" aria-pressed="false">細胞與分子 <small>9</small></button>
+            </div>
+          </div>
+          <div id="cards"></div>
+        </section>
+      </section>
+      <section id="reader" hidden aria-labelledby="lesson-title">
+        <a class="back" href="#library">← 返回機制索引</a>
+        <div class="reader-heading">
+          <p class="eyebrow" id="english"></p>
+          <h1 id="lesson-title" tabindex="-1"></h1>
+          <p class="lead" id="question"></p>
+        </div>
+        <div class="workbench">
+          <section class="viewer" aria-label="3D 模型操作區">
+            <div class="stage plate" id="stage">
+              <canvas id="model" tabindex="0" aria-label="可旋轉的三維模型，使用方向鍵旋轉"></canvas
+              ><button id="focus-model" hidden></button>
+            </div>
+            <div class="tools">
+              <span>拖曳或用方向鍵旋轉</span>
+              <div>
+                <button id="labels" aria-pressed="true">標籤</button
+                ><button id="smaller" aria-label="縮小模型">−</button
+                ><button id="larger" aria-label="放大模型">＋</button
+                ><button id="reset">正面</button>
+              </div>
+            </div>
+          </section>
+          <section class="steps-panel" aria-label="教學步驟">
+            <p class="eyebrow" id="counter"></p>
+            <div id="steps" aria-label="選擇步驟"></div>
+            <div class="explain" aria-live="polite">
+              <h2 id="step-title"></h2>
+              <p id="step-copy"></p>
+            </div>
+            <div class="transport">
+              <button class="primary" id="play">播放動畫</button><button id="replay">↺ 重播</button>
+            </div>
+            <label class="timeline"
+              >步驟進度<input id="scrub" type="range" min="0" max="100" value="0"
+            /></label>
+          </section>
+        </div>
+        <div class="after">
+          <p>延伸閱讀　<a id="source" target="_blank" rel="noopener"></a></p>
+          <a href="#library">查看其他機制 ↗</a>
+        </div>
+      </section>
+      <noscript>請開啟 JavaScript，以瀏覽並操作 15 個 3D 模型。</noscript>
+    </main>
+    <footer class="wrap"><span>MASTER</span><span>人體生命機制 3D 動畫圖書館</span></footer>
+  </body>
+</html>
