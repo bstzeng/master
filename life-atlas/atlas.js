@@ -2,7 +2,21 @@ import { lessons } from './lessons.js';
 import { View } from './render.js';
 import { organs } from './organs.js';
 import { cells } from './cells.js';
-const models = { ...organs, ...cells };
+import { molecular, carbonPositions } from './molecular.js';
+import { reproduction, cycleDays, hormones, dayAt } from './reproduction.js';
+const models = { ...organs, ...cells, ...molecular, ...reproduction };
+const groups = { organ: '器官', cell: '細胞與分子', reproduction: '生殖與發育' };
+const relatedLessons = {
+  chromatin: 'dna',
+  carbon: 'atp',
+  secretion: 'protein',
+  meiosis: 'gametes',
+  gametes: 'meiosis',
+  'ovarian-cycle': 'fertilization',
+  fertilization: 'implantation',
+  implantation: 'fertilization',
+};
+let selectedCarbon = 3;
 const $ = (id) => document.getElementById(id);
 const plates = [
   '#e5e4d8',
@@ -28,7 +42,7 @@ const thumbs = new Map();
 function render(view, id, step, progress) {
   if (!view.canvas.clientWidth) return;
   view.begin();
-  models[id](view, step, progress);
+  models[id](view, step, progress, view === main ? selectedCarbon : 3);
   view.finish();
 }
 function preview(canvas, id, step, zoom, yaw) {
@@ -53,6 +67,14 @@ const thumbnailStep = {
   membrane: 1,
   nerve: 2,
   recycle: 0,
+  chromatin: 2,
+  carbon: 1,
+  secretion: 1,
+  meiosis: 2,
+  gametes: 3,
+  'ovarian-cycle': 2,
+  fertilization: 2,
+  implantation: 2,
 };
 preview($('hero-canvas'), 'heart', 0, 1.01, -0.28);
 for (const [i, lesson] of lessons.entries()) {
@@ -114,7 +136,21 @@ document
   .querySelectorAll('[data-filter]')
   .forEach((b) => (b.onclick = () => applyFilter(b.dataset.filter)));
 function draw() {
-  if (active) render(main, active.id, step, phase);
+  if (!active) return;
+  render(main, active.id, step, phase);
+  if (active.id === 'ovarian-cycle') {
+    const day = dayAt(step, phase);
+    $('cycle-day').value = day;
+    $('cycle-output').textContent = '第 ' + Math.floor(day + 0.00001) + ' 天';
+    $('cycle-day').setAttribute('aria-valuetext', $('cycle-output').textContent);
+    const x = 6 + ((day - 1) / 27) * 268;
+    $('day-marker').setAttribute('x1', x);
+    $('day-marker').setAttribute('x2', x);
+  }
+  if (active.id === 'carbon')
+    for (const button of $('carbon-choice').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(Number(button.value) === selectedCarbon));
+    }
 }
 function updateControls() {
   $('play').textContent = playing
@@ -228,7 +264,7 @@ const model = $('model');
 let drag = null;
 model.onpointerdown = (e) => {
   if (drag || e.button !== 0) return;
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY };
   model.setPointerCapture(e.pointerId);
 };
 function rotate(dx, dy) {
@@ -241,6 +277,30 @@ model.onpointermove = (e) => {
   rotate((e.clientX - drag.x) * 0.012, (e.clientY - drag.y) * 0.012);
   drag.x = e.clientX;
   drag.y = e.clientY;
+};
+model.onpointerup = (e) => {
+  if (
+    active?.id !== 'carbon' ||
+    drag?.id !== e.pointerId ||
+    Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 5
+  )
+    return;
+  const box = model.getBoundingClientRect();
+  const hits = carbonPositions(step, phase)
+    .map((p, i) => {
+      const [x, y, z] = main.project(p);
+      return {
+        number: i + 1,
+        depth: z,
+        distance: Math.hypot(x - e.clientX + box.left, y - e.clientY + box.top),
+      };
+    })
+    .filter((hit) => hit.distance <= Math.max(12, 0.2 * main.s))
+    .sort((a, b) => a.distance - b.distance || b.depth - a.depth);
+  if (hits.length) {
+    selectedCarbon = hits[0].number;
+    draw();
+  }
 };
 model.onlostpointercapture = () => (drag = null);
 model.onkeydown = (e) => {
@@ -258,6 +318,48 @@ model.onkeydown = (e) => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
+for (let i = 1; i <= 6; i++) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.value = i;
+  b.textContent = 'C' + i;
+  b.onclick = () => {
+    selectedCarbon = i;
+    draw();
+  };
+  $('carbon-choice').querySelector('.atom-buttons').append(b);
+}
+const traces = [
+  ['FSH', '#555a9b'],
+  ['LH', '#a63750'],
+  ['雌二醇', '#1d7568'],
+  ['黃體素', '#985a14'],
+];
+traces.forEach(([name, color], i) => {
+  const points = Array.from({ length: 109 }, (_, j) =>
+    [6 + (268 * j) / 108, 70 - 66 * hormones(1 + (27 * j) / 108)[i]].join(','),
+  );
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  for (const [key, value] of Object.entries({
+    points: points.join(' '),
+    fill: 'none',
+    stroke: color,
+    'stroke-width': 2,
+  })) {
+    line.setAttribute(key, value);
+  }
+  $('curves').append(line);
+  const entry = document.createElement('span');
+  entry.textContent = name;
+  entry.style.color = color;
+  $('curve-legend').append(entry);
+});
+$('cycle-day').oninput = (e) => {
+  const day = Number(e.target.value);
+  const index = cycleDays.slice(1, -1).filter((edge) => day >= edge).length;
+  pause();
+  setStep(index, (day - cycleDays[index]) / (cycleDays[index + 1] - cycleDays[index]));
+};
 const defaultTitle = document.title;
 function route(initial = false) {
   const id = location.hash.slice(1),
@@ -274,11 +376,20 @@ function route(initial = false) {
     return;
   }
   homeView();
+  selectedCarbon = 3;
+  $('carbon-choice').hidden = lesson.id !== 'carbon';
+  $('cycle-chart').hidden = lesson.id !== 'ovarian-cycle';
+  $('scrub').parentElement.hidden = lesson.id === 'ovarian-cycle';
+  const related = lessons.find((item) => item.id === relatedLessons[lesson.id]);
+  $('related').hidden = !related;
+  if (related) {
+    $('related').href = '#' + related.id;
+    $('related').textContent = '接著探索 · ' + related.name;
+  }
   main.labels = true;
   document.title = lesson.name + '｜人體生命機制 3D 動畫圖書館';
   $('stage').style.setProperty('--plate', plates[lessons.indexOf(lesson) % plates.length]);
-  $('english').textContent =
-    (lesson.group === 'organ' ? '器官' : '細胞與分子') + ' / ' + lesson.english;
+  $('english').textContent = groups[lesson.group] + ' / ' + lesson.english;
   $('lesson-title').textContent = lesson.name;
   $('question').textContent = lesson.question;
   model.setAttribute('aria-label', lesson.name + '的三維模型，使用方向鍵旋轉');

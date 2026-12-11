@@ -556,3 +556,60 @@ footer span:first-child {
     transition: none;
   }
 }
+
+.study-control {
+  margin: 0 0 15px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 10px 0 0;
+  min-width: 0;
+  font-size: 0.83rem;
+}
+.study-control legend,
+.study-control label {
+  font-weight: 650;
+  color: var(--accent);
+}
+.atom-buttons,
+#curve-legend {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.atom-buttons button {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 5px 10px;
+  font: 600 0.85rem var(--mono);
+}
+.atom-buttons button[aria-pressed='true'] {
+  background: #f4d98c;
+  border-color: #96722d;
+}
+#cycle-chart label {
+  display: flex;
+  justify-content: space-between;
+}
+#cycle-chart svg,
+#cycle-chart input {
+  display: block;
+  width: 100%;
+}
+#cycle-chart svg {
+  margin: 5px 0;
+  background: #f5f6ed;
+  border-radius: 4px;
+}
+#cycle-chart input {
+  accent-color: var(--accent);
+  margin: 7px 0;
+}
+#cycle-chart small {
+  color: var(--muted);
+}
+#curve-legend {
+  justify-content: space-between;
+  font-size: 0.73rem;
+  font-weight: 650;
+}
