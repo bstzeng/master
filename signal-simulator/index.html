@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#091213" />
     <meta
       name="description"
-      content="從主機板上的電壓波形到多 GPU 推論，逐步追蹤一個 prompt 的來回旅程。"
+      content="駕駛訊號穿過 USB、CPU、網路與資料中心，進入加法器與 CMOS 電晶體觀察位元運算。"
     />
     <title>電子訊號傳送模擬器｜MASTER</title>
     <link rel="stylesheet" href="signal.css" />
@@ -23,7 +23,7 @@
       <div class="intro">
         <div>
           <h1>電子訊號傳送模擬器</h1>
-          <p>跟著一個 prompt，從家用電腦走到資料中心，再回到你的螢幕。</p>
+          <p>駕駛訊號穿過主機板、CPU 與光纖，跟著第一段回答飛回家。</p>
         </div>
         <fieldset id="routes">
           <legend>家庭連線</legend>
@@ -34,18 +34,37 @@
         </fieldset>
       </div>
       <div class="dashboard">
-        <section class="panel visual" aria-labelledby="scene-title">
+        <section id="flight-panel" class="panel visual" aria-labelledby="scene-title">
           <div class="panel-top">
             <div>
               <span class="led"></span>
               <h2 id="scene-title">訊號路徑</h2>
             </div>
-            <div class="segments view">
-              <button id="overview" aria-pressed="true">全程</button
-              ><button id="focus" aria-pressed="false">局部放大</button>
+            <button id="expand" type="button">全螢幕 ⛶</button>
+          </div>
+          <div class="scope" id="cockpit">
+            <canvas id="scene" tabindex="0" aria-label="第一人稱駕駛視窗，可拖曳環視"></canvas>
+            <div class="hud"><span id="medium"></span><strong id="landmark"></strong></div>
+            <div class="reticle" aria-hidden="true"></div>
+            <div class="telemetry"><span id="direction"></span><span id="speed"></span></div>
+            <div class="flight-error" id="flight-error" hidden></div>
+            <div class="cockpit-controls">
+              <button id="drive" class="primary">開始駕駛</button>
+              <button id="brake">煞停</button>
+              <button id="slower" aria-label="降低速度">−</button
+              ><button id="faster" aria-label="提高速度">＋</button>
+              <button id="recenter">視角置中</button>
             </div>
           </div>
-          <div class="scope"><canvas id="scene" aria-label="訊號路徑動畫"></canvas></div>
+          <div id="junction" class="junction" hidden>
+            <strong id="junction-name"></strong>
+            <div>
+              <button id="left-path"></button><button id="right-path"></button
+              ><button id="descend"></button> <button id="input-bit" hidden></button
+              ><button id="ascend" hidden></button>
+            </div>
+            <output id="circuit-output"></output>
+          </div>
           <nav id="mini" aria-label="路徑位置"></nav>
           <div class="legend">
             <span><i class="cyan"></i> → 送出 prompt</span
@@ -59,6 +78,10 @@
               <h2>家用電腦</h2>
             </div>
             <span id="state">待送出</span>
+          </div>
+          <div class="flight-guide">
+            <h3>目前航段</h3>
+            <p id="guide"></p>
           </div>
           <form id="prompt-form">
             <label for="prompt">提示文字</label
@@ -75,6 +98,10 @@
           </div>
         </section>
       </div>
+      <p class="instructions">
+        W 前進／加速 · S 減速 · E 進入支線／Q 返回 · 空白鍵煞停／續行 · 拖曳環視 · A / D
+        選岔路或轉頭。手機請使用座艙按鈕。
+      </p>
       <section class="panel player">
         <div class="player-head">
           <div><b id="step-count"></b><strong id="step-name"></strong></div>
@@ -84,7 +111,7 @@
           type="range"
           id="seek"
           min="0"
-          max="53"
+          max="137"
           step="0.02"
           value="0"
           aria-label="全程教學時間軸"
@@ -122,8 +149,12 @@
         </section>
       </div>
       <details class="panel">
-        <summary>模擬假設與技術資料來源</summary>
+        <summary>尺度、視角與技術資料來源</summary>
         <div class="pad notes">
+          <p>
+            各艙段使用獨立的教學比例。穿越封裝、晶粒或介質邊界時，鏡頭把觀察點交給下一段局部訊號。CPU
+            微觀支線使用簡化的位址加法、低位元半加器與 CMOS 反相器；支線內主線示意計時暫停。
+          </p>
           <p>
             採用桌機 CPU 整合記憶體控制器與 PCIe 根複合體、晶片組提供 USB 的示例。Ethernet 與 Wi-Fi
             使用 PCIe 網卡；家中基地台與路由器整合。光纖到府透過 ONT 接到電信商 OLT，再到 IP 骨幹。

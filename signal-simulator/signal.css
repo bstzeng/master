@@ -725,3 +725,206 @@ footer {
     padding: 4px 9px;
   }
 }
+
+/* Flight deck */
+[hidden] {
+  display: none !important;
+}
+.dashboard {
+  grid-template-columns: minmax(0, 3.2fr) minmax(232px, 1fr);
+  align-items: stretch;
+}
+.intro {
+  padding: 24px 0 19px;
+}
+.scope {
+  isolation: isolate;
+  overflow: hidden;
+  background: #182d31;
+}
+#scene {
+  display: block;
+  width: 100%;
+  height: clamp(390px, 53vh, 640px);
+  touch-action: none;
+  cursor: grab;
+}
+#scene:active {
+  cursor: grabbing;
+}
+.hud,
+.telemetry {
+  position: absolute;
+  pointer-events: none;
+  text-shadow: 0 1px 6px #000;
+}
+.hud {
+  left: 17px;
+  top: 15px;
+  border-left: 2px solid var(--aqua);
+  background: linear-gradient(90deg, #071416db, #0a20269c);
+  padding: 7px 12px;
+}
+.hud span {
+  display: block;
+  color: #a8dcce;
+  font: 600 0.66rem/1.6 var(--mono);
+  letter-spacing: 0.09em;
+}
+.hud strong {
+  font-size: 1.23rem;
+  color: #f4eee3;
+}
+.telemetry {
+  top: 15px;
+  right: 16px;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  background: #0b191ebd;
+  border-radius: 3px;
+  padding: 4px 9px;
+  font: 600 0.73rem/1.6 var(--mono);
+  color: #d2e4e1;
+}
+#direction {
+  color: var(--aqua);
+}
+.returning #direction {
+  color: var(--amber);
+}
+.reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5px;
+  border: 1px solid #b1fce18c;
+  border-radius: 50%;
+  box-shadow: 0 0 2px #183b37;
+  pointer-events: none;
+}
+.cockpit-controls {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #071519e8;
+  border: 1px solid #759a956b;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.cockpit-controls button {
+  padding: 6px 11px;
+}
+.cockpit-controls .primary:disabled {
+  opacity: 0.82;
+}
+.flight-guide {
+  padding: 14px 17px;
+  background: #142726;
+  border-bottom: 1px solid var(--line);
+}
+.flight-guide p {
+  font-size: 0.87rem;
+  line-height: 1.72;
+  margin: 4px 0 0;
+  color: #d3dedb;
+}
+.junction {
+  padding: 9px 14px;
+  background: #19252c;
+  border-top: 1px solid #46756f;
+  font-size: 0.85rem;
+}
+.junction > div {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 5px 0;
+}
+.junction button {
+  font-size: 0.77rem;
+}
+.junction output {
+  font: 550 0.78rem var(--mono);
+  color: var(--amber);
+}
+.instructions {
+  margin: 9px 0;
+  color: var(--dim);
+  font-size: 0.76rem;
+}
+.player {
+  margin-top: 8px;
+}
+.flight-error {
+  position: absolute;
+  inset: 20% 13% auto;
+  background: #0e1c20;
+  padding: 14px;
+  border: 1px solid var(--amber);
+  font-size: 0.9rem;
+}
+#flight-panel:fullscreen,
+#flight-panel.immersive {
+  background: #0a1719;
+  display: flex;
+  flex-direction: column;
+}
+#flight-panel.immersive {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  border-radius: 0;
+}
+#flight-panel:fullscreen .scope,
+#flight-panel.immersive .scope {
+  flex: 1;
+  min-height: 0;
+}
+#flight-panel:fullscreen #scene,
+#flight-panel.immersive #scene {
+  height: 100%;
+}
+@media (max-width: 850px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 2fr) minmax(215px, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+  #scene {
+    height: clamp(345px, 53vh, 535px);
+  }
+  .hud {
+    left: 10px;
+    top: 10px;
+    padding: 5px 8px;
+  }
+  .telemetry {
+    top: 10px;
+    right: 9px;
+  }
+  .hud strong {
+    font-size: 1.04rem;
+  }
+  .cockpit-controls {
+    bottom: 8px;
+    max-width: 98%;
+    gap: 3px;
+  }
+  .cockpit-controls button {
+    font-size: 0.74rem;
+    padding: 6px 9px;
+  }
+  .flight-guide {
+    padding: 10px 14px;
+  }
+}

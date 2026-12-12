@@ -7,7 +7,7 @@ export const stages = [
     '提示文字已在瀏覽器記憶體中。按下 Enter 只會產生按鍵報告，USB 主控器將事件交給作業系統，瀏覽器才開始送出這段文字。',
   ],
   [
-    '主機板與 DMA',
+    '主機板與 CPU',
     '記憶體到網卡',
     'CPU 執行瀏覽器與通訊協定程式，把文字編成 UTF-8，交給 TLS 加密。驅動程式建立傳送描述元，網卡以 DMA 讀取主記憶體中的傳送緩衝區。',
   ],
@@ -47,7 +47,7 @@ export const stages = [
     'GPU 每輪使用先前的 KV cache 計算下一個 token。服務可以合併數個 token 再送出；瀏覽器收到完整資料區塊後才更新畫面。',
   ],
 ];
-export const teachingSeconds = [3, 6, 5, 7, 5, 9, 4, 7, 7];
+export const teachingSeconds = [8, 33, 12, 23, 10, 13, 6, 24, 8];
 export const totalSeconds = teachingSeconds.reduce((a, b) => a + b, 0);
 const boundaries = [0];
 for (const duration of teachingSeconds) boundaries.push(boundaries.at(-1) + duration);

@@ -12,7 +12,7 @@ import {
   weights,
   product,
 } from './simulation.js';
-import { drawScene } from './scene.js';
+import { Flight, sceneInfo, travelPoint } from './flight.js';
 const $ = (id) => document.getElementById(id);
 let route = 'wired',
   prompt = defaultPrompt,
@@ -20,11 +20,9 @@ let route = 'wired',
 let time = 0,
   playing = false,
   started = false,
-  focus = false,
   frame = 0,
   last = null,
-  shownStage = -1,
-  hits = [];
+  shownStage = -1;
 let lastPaint = -Infinity;
 let probe = 15,
   row = 0,
@@ -33,6 +31,108 @@ let probe = 15,
 const locationNames = ['家用電腦', '家用網路', '電信骨幹', '資料中心'];
 const locations = [0, 0, 1, 2, 3, 3, 3, 2, 0];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const canvas = $('scene');
+let world = null,
+  rendererMessage = '';
+try {
+  world = new Flight(canvas);
+} catch (error) {
+  rendererMessage =
+    '這個瀏覽器未能啟動 WebGL 2。請開啟硬體加速後重新載入；下方實驗與時間軸仍可操作。';
+  console.warn('3D renderer unavailable', error.message);
+}
+function showRendererMessage() {
+  $('flight-error').hidden = !rendererMessage;
+  text('flight-error', rendererMessage);
+}
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  pause();
+  rendererMessage = '3D 繪圖已中斷。請重新載入頁面以恢復座艙。';
+  showRendererMessage();
+});
+const speeds = [0.35, 0.65, 1, 1.5, 2.5];
+let gear = 2,
+  yaw = 0,
+  pitch = 0,
+  lane = -1,
+  bit = 0,
+  charge = 1,
+  chargeStart = 1,
+  chargeAt = 0;
+let branch = null,
+  parentLogic = null,
+  drag = null;
+function clearBranches() {
+  branch = null;
+  parentLogic = null;
+  lane = mainLane = -1;
+  yaw = 0;
+  pitch = 0;
+}
+function where() {
+  const p = position(time);
+  return travelPoint(route, p.index, p.fraction, branch);
+}
+function enterBranch() {
+  const place = where().key;
+  if (!['board', 'core', 'logic'].includes(place)) return;
+  pause();
+  if (place === 'logic') {
+    parentLogic = { ...branch, lane };
+    branch = { key: 'transistor', progress: 0 };
+  } else {
+    branch = { key: 'logic', progress: 0 };
+    lane = -1;
+  }
+  yaw = pitch = 0;
+  started = true;
+  play();
+}
+function exitBranch() {
+  if (!branch) return;
+  if (parentLogic) {
+    const saved = parentLogic;
+    branch = { key: 'logic', progress: saved.progress };
+    lane = saved.lane;
+    parentLogic = null;
+  } else {
+    branch = null;
+    lane = mainLane;
+  }
+  yaw = pitch = 0;
+  render();
+}
+let mainLane = -1;
+let switchedAt = -Infinity,
+  steeringFrame = 0;
+function steerView() {
+  render();
+  if (!playing && performance.now() - switchedAt < 460)
+    steeringFrame = requestAnimationFrame(steerView);
+}
+function chooseLane(side) {
+  if (side === lane) return;
+  lane = side;
+  if (!branch) mainLane = side;
+  switchedAt = performance.now();
+  cancelAnimationFrame(steeringFrame);
+  steerView();
+}
+function changeInput() {
+  chargeStart = charge;
+  bit = 1 - bit;
+  chargeAt = performance.now();
+  render();
+  animateCharge();
+}
+let chargeFrame = 0;
+function animateCharge() {
+  cancelAnimationFrame(chargeFrame);
+  if (where().key !== 'transistor') return;
+  if (!playing) render();
+  if (Math.abs(charge - (1 - bit)) > 0.004) chargeFrame = requestAnimationFrame(animateCharge);
+}
 function button(text, action) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -45,6 +145,7 @@ function text(id, value) {
   if (e.textContent !== value) e.textContent = value;
 }
 function go(i, f = 0) {
+  clearBranches();
   pause();
   started = true;
   time = stageTime(i) + f * teachingSeconds[i];
@@ -57,7 +158,13 @@ function pause() {
 }
 function tick(now) {
   if (!playing) return;
-  if (last !== null) time = Math.min(totalSeconds, time + (now - last) / 1000);
+  if (last !== null) {
+    const dt = Math.min(0.18, (now - last) / 1000) * speeds[gear];
+    if (branch) {
+      branch.progress = Math.min(1, branch.progress + dt / (branch.key === 'logic' ? 15 : 14));
+      if (branch.progress >= 1) pause();
+    } else time = Math.min(totalSeconds, time + dt);
+  }
   last = now;
   if (time >= totalSeconds) pause();
   if (now - lastPaint >= 32 || !playing) {
@@ -68,7 +175,11 @@ function tick(now) {
 }
 function play() {
   if (playing) return;
-  if (time >= totalSeconds) time = 0;
+  if (branch?.progress >= 1) exitBranch();
+  if (time >= totalSeconds) {
+    clearBranches();
+    time = 0;
+  }
   started = true;
   playing = true;
   last = null;
@@ -83,8 +194,9 @@ function begin() {
     return;
   }
   pause();
+  clearBranches();
   prompt = value;
-  focus = true;
+
   run = scenario(route, prompt);
   time = 0;
   shownStage = -1;
@@ -111,6 +223,7 @@ $('play').onclick = () => {
 };
 $('replay').onclick = () => {
   pause();
+  clearBranches();
   time = 0;
   play();
 };
@@ -120,6 +233,7 @@ $('seek').max = totalSeconds;
 $('seek').oninput = (e) => {
   pause();
   started = true;
+  clearBranches();
   time = Number(e.target.value);
   render();
 };
@@ -133,38 +247,130 @@ for (const b of document.querySelectorAll('[data-route]'))
     timing();
     render();
   };
-function setFocus(value) {
-  focus = value;
+stages.forEach(([name], i) => $('steps').append(button(name, () => go(i))));
+locationNames.forEach((name, i) => $('mini').append(button(name, () => go([1, 2, 3, 5][i]))));
+function drive() {
+  if (!started) begin();
+  else play();
+}
+function stop() {
+  pause();
   render();
 }
-$('overview').onclick = () => setFocus(false);
-$('focus').onclick = () => setFocus(true);
-stages.forEach(([name], i) => $('steps').append(button(name, () => go(i))));
-locationNames.forEach((name, i) =>
-  $('mini').append(
-    button(name, () => {
-      focus = true;
-      go([1, 2, 3, 5][i]);
-    }),
-  ),
-);
-$('scene').onclick = (e) => {
-  const r = $('scene').getBoundingClientRect();
-  const hit = hits.find(
-    (h) =>
-      Math.abs(e.clientX - r.left - h.x) < h.width / 2 &&
-      e.clientY - r.top > h.y - 57 &&
-      e.clientY - r.top < h.y + 48,
-  );
-  if (hit?.probeLine) {
-    pause();
-    render();
-    $('wave-step').focus();
-  } else if (hit) {
-    focus = true;
-    go(hit.step);
-  }
+function shift(delta) {
+  gear = clamp(gear + delta, 0, speeds.length - 1);
+  render();
+}
+$('drive').onclick = drive;
+$('brake').onclick = stop;
+$('slower').onclick = () => shift(-1);
+$('faster').onclick = () => shift(1);
+$('recenter').onclick = () => {
+  yaw = pitch = 0;
+  render();
 };
+$('descend').onclick = enterBranch;
+$('ascend').onclick = exitBranch;
+$('input-bit').onclick = changeInput;
+$('left-path').onclick = () => chooseLane(-1);
+$('right-path').onclick = () => chooseLane(1);
+function actionKey(e) {
+  if (
+    e.isComposing ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    e.target.matches('input,textarea,select') ||
+    e.target.closest('summary')
+  )
+    return;
+  if (e.code === 'Space' && e.target.closest('button,a')) return;
+  switch (e.code) {
+    case 'Space':
+      playing ? stop() : drive();
+      break;
+    case 'KeyE':
+      if (!e.repeat) enterBranch();
+      break;
+    case 'KeyQ':
+      if (!e.repeat) exitBranch();
+      break;
+    case 'KeyW':
+      if (playing) shift(1);
+      else drive();
+      break;
+    case 'KeyS':
+      if (gear === 0) stop();
+      else shift(-1);
+      break;
+    case 'KeyA':
+    case 'KeyD': {
+      const side = e.code === 'KeyA' ? -1 : 1;
+      if (['core', 'logic'].includes(where().key)) chooseLane(side);
+      else {
+        yaw -= side * 0.16;
+        render();
+      }
+      break;
+    }
+    case 'ArrowLeft':
+      yaw += 0.12;
+      render();
+      break;
+    case 'ArrowRight':
+      yaw -= 0.12;
+      render();
+      break;
+    case 'ArrowUp':
+      pitch = clamp(pitch + 0.1, -1.15, 1.15);
+      render();
+      break;
+    case 'ArrowDown':
+      pitch = clamp(pitch - 0.1, -1.15, 1.15);
+      render();
+      break;
+    default:
+      return;
+  }
+  e.preventDefault();
+}
+document.addEventListener('keydown', actionKey);
+canvas.onpointerdown = (e) => {
+  if (e.button !== 0) return;
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.focus({ preventScroll: true });
+};
+canvas.onpointermove = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  yaw -= (e.clientX - drag.x) * 0.006;
+  pitch = clamp(pitch - (e.clientY - drag.y) * 0.006, -1.15, 1.15);
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  render();
+};
+canvas.onlostpointercapture = () => {
+  drag = null;
+};
+$('expand').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if ($('flight-panel').requestFullscreen) await $('flight-panel').requestFullscreen();
+    else $('flight-panel').classList.toggle('immersive');
+  } catch {
+    $('flight-panel').classList.toggle('immersive');
+  }
+  updateExpand();
+};
+function updateExpand() {
+  text(
+    'expand',
+    document.fullscreenElement || $('flight-panel').classList.contains('immersive')
+      ? '退出全螢幕'
+      : '全螢幕 ⛶',
+  );
+}
+document.addEventListener('fullscreenchange', updateExpand);
 function timing() {
   const m = run.ms;
   const rows = [
@@ -216,7 +422,7 @@ function buildInspector(index) {
     for (const cm of [7.5, 15]) {
       const b = button('A → B　' + cm + ' cm', () => {
         probe = cm;
-        focus = true;
+
         render();
       });
       b.dataset.cm = cm;
@@ -259,7 +465,6 @@ function buildInspector(index) {
       $('packet-detail').append(b);
     }
     $('packet').onclick = () => {
-      focus = true;
       go(3, 0.69);
     };
   } else if (index === 4) {
@@ -276,7 +481,7 @@ function buildInspector(index) {
     for (const n of [1, 2]) {
       const b = button(n + ' GPU', () => {
         gpus = n;
-        focus = true;
+
         render();
       });
       b.dataset.n = n;
@@ -485,7 +690,7 @@ function render() {
   text('physical', ms.toFixed(1) + ' ms');
   text('step-count', String(index + 1).padStart(2, '0') + ' / 09');
   text('step-name', stages[index][0]);
-  text('scene-title', focus ? stages[index][1] : '全程訊號路徑');
+  text('scene-title', '第一人稱駕駛艙');
   text('location', started ? stages[index][0] : '等待 Enter');
   const result = run.chunks
     .filter((ch) => ms >= ch.show)
@@ -502,30 +707,110 @@ function render() {
   [...$('steps').children].forEach((b, i) =>
     b.setAttribute('aria-current', i === index ? 'step' : 'false'),
   );
-  const miniPosition =
-    index === 7 ? [3, 2, 1, 0][Math.min(3, Math.floor(fraction * 4))] : locations[index];
+  const loc = travelPoint(route, index, fraction, branch);
+  const miniPosition = index === 7 ? [3, 2, 2, 1, 1, 0][loc.i] : locations[index];
   [...$('mini').children].forEach((b, i) =>
     b.setAttribute('aria-current', i === miniPosition ? 'location' : 'false'),
   );
   for (const b of document.querySelectorAll('[data-route]'))
     b.setAttribute('aria-pressed', b.dataset.route === route);
-  $('overview').setAttribute('aria-pressed', !focus);
-  $('focus').setAttribute('aria-pressed', focus);
-  $('scene').setAttribute(
-    'aria-label',
-    (focus ? stages[index][1] : '全程路徑') + '，目前位於' + stages[index][0],
+  const [name, scale, description] = sceneInfo(loc.key);
+  text('medium', scale + '  /  ' + (branch ? 'CPU 微觀支線' : '主線'));
+  const landmarks = {
+    board: ['主機板 · DIMM 與散熱片', '鍍銅通孔 · 內層走線', 'CPU 封裝剖面'],
+    core: [
+      lane < 0 ? '核心 · 取指' : '核心 · 暫存器讀取',
+      lane < 0 ? '核心 · 指令解碼' : '核心 · 運算元匯流排',
+      '位址產生與 L1 快取',
+    ],
+    logic: ['半加器 · 輸入 A 與 B', lane < 0 ? 'XOR · 結果位' : 'AND · 進位線', '半加器 · 輸出'],
+  };
+  text('landmark', landmarks[loc.key]?.[Math.min(2, Math.floor(loc.u * 3))] || name);
+  text(
+    'guide',
+    loc.reverse
+      ? {
+          racks: '伺服器已將首批回答交給網卡，沿機房交換網路送回家。',
+          fiber: '回程由 OLT 向家中 ONT 發送光訊號。接收器還原電訊號，再交給家用閘道。',
+          router:
+            loc.i === 1
+              ? '骨幹路由器接收來自資料中心的封包，查詢轉送表後送往用戶的接取網。'
+              : '家用路由器接收下行資料，重新封裝後交給桌機所在的家庭鏈路。',
+          ethernet: '訊號沿雙絞線進入桌機 RJ45，通過隔離元件與 PHY 還原位元。',
+          antenna: '基地台送出無線訊框，桌機天線接收後由射頻前端解調。',
+          memory: '網卡透過 DMA 將回程資料寫入記憶體，瀏覽器準備更新畫面。',
+        }[loc.key] || description
+      : description,
   );
-  const inFlight = run.chunks.find((ch) => ch.send <= ms && ch.show > ms);
-  hits = drawScene($('scene'), {
-    stage: index,
-    fraction,
-    focus,
-    route,
-    started,
-    gpus,
-    probe,
-    returnProgress: inFlight ? (ms - inFlight.send) / run.returnDelay : null,
-  });
+  text('speed', playing ? speeds[gear] + '× 巡航' : '已停駐 · ' + speeds[gear] + '×');
+  text('direction', index >= 7 ? '◀ 回程訊號' : '▶ 送出訊號');
+  $('cockpit').classList.toggle('returning', index >= 7);
+  text(
+    'drive',
+    !started ? '開始駕駛' : playing ? '前進中' : time >= totalSeconds ? '重新駕駛' : '繼續前進',
+  );
+  $('drive').disabled = playing;
+  $('brake').disabled = !playing;
+  $('faster').disabled = gear === speeds.length - 1;
+  $('slower').disabled = gear === 0;
+  const core = loc.key === 'core',
+    logic = loc.key === 'logic',
+    transistor = loc.key === 'transistor';
+  $('junction').hidden = !(core || logic || transistor || loc.key === 'board');
+  text(
+    'junction-name',
+    transistor ? '反相器量測' : logic ? '加法器岔路' : core ? '核心岔路' : '封裝入口',
+  );
+  for (const id of ['left-path', 'right-path']) $(id).hidden = !core && !logic;
+  text('left-path', logic ? '← 結果位' : '← 取指／解碼');
+  text('right-path', logic ? '進位線 →' : '暫存器資料 →');
+  $('left-path').setAttribute('aria-pressed', lane === -1);
+  $('right-path').setAttribute('aria-pressed', lane === 1);
+  $('descend').hidden = transistor;
+  text('descend', logic ? '駛入 CMOS 剖面' : '駛入加法器支線');
+  $('ascend').hidden = !branch;
+  text('ascend', transistor ? '返回加法器' : '返回主線');
+  $('input-bit').hidden = !logic && !transistor;
+  text('input-bit', transistor ? '切換閘極輸入 ' + bit : '切換輸入 B = ' + bit);
+  charge =
+    1 -
+    bit +
+    (chargeStart - (1 - bit)) * Math.exp(-Math.max(0, performance.now() - chargeAt) / 180);
+  text(
+    'circuit-output',
+    logic
+      ? 'A = 1，B = ' + bit + '　｜　XOR 結果 ' + (1 ^ bit) + '　AND 進位 ' + bit
+      : transistor
+        ? 'IN ' +
+          bit +
+          '　｜　' +
+          (bit ? 'NMOS 導通 · 放電' : 'PMOS 導通 · 充電') +
+          '　｜　輸出 ' +
+          Math.round(charge * 100) +
+          '% VDD'
+        : '',
+  );
+  canvas.setAttribute('aria-label', '第一人稱 · ' + name + '，拖曳環視，W 前進，空白鍵煞停');
+  canvas.dataset.chamber = loc.key;
+  if (world && !rendererMessage)
+    world.render(
+      canvas,
+      {
+        route,
+        stage: index,
+        lane,
+        switchWeight: Math.min(1, (performance.now() - switchedAt) / 440),
+        yaw,
+        pitch,
+        charge,
+        reply: result,
+        bit,
+        branch,
+        gpus,
+      },
+      loc,
+    );
+  showRendererMessage();
   inspect(index, fraction, ms);
 }
 document.addEventListener('visibilitychange', () => {
