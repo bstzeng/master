@@ -108,6 +108,8 @@ h1 em { color: var(--orange); font-style: italic; }
 .topic-card.pstack-featured { grid-column: 1 / -1; background: #b8541a; border-color: #b8541a; }
 .topic-card.pstack-featured .topic-label { color: #ffe066; }
 .topic-card.pstack-featured:hover .topic-arrow { color: #b8541a; background: #ffd8a8; }
+.topic-card.signal-featured { background: #112b30; border-color: #112b30; }
+.topic-card.signal-featured .topic-label { color: #65f3d8; }
 .topic-card.life-atlas-featured { background: #285b4e; border-color: #285b4e; }
 .topic-card.life-atlas-featured .topic-label { color: #d1e5ac; }
 .topic-number { font-family: "Playfair Display", serif; font-size: 42px; }

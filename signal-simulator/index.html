@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091213" />
+    <meta
+      name="description"
+      content="從主機板上的電壓波形到多 GPU 推論，逐步追蹤一個 prompt 的來回旅程。"
+    />
+    <title>電子訊號傳送模擬器｜MASTER</title>
+    <link rel="stylesheet" href="signal.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="../index.html"><i></i>MASTER</a><span class="divider"></span
+        ><a class="back" href="../index.html#topics">主題總覽</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>電子訊號傳送模擬器</h1>
+          <p>跟著一個 prompt，從家用電腦走到資料中心，再回到你的螢幕。</p>
+        </div>
+        <fieldset id="routes">
+          <legend>家庭連線</legend>
+          <div class="segments">
+            <button data-route="wired" aria-pressed="true">有線 Ethernet</button
+            ><button data-route="wifi" aria-pressed="false">無線 Wi-Fi</button>
+          </div>
+        </fieldset>
+      </div>
+      <div class="dashboard">
+        <section class="panel visual" aria-labelledby="scene-title">
+          <div class="panel-top">
+            <div>
+              <span class="led"></span>
+              <h2 id="scene-title">訊號路徑</h2>
+            </div>
+            <div class="segments view">
+              <button id="overview" aria-pressed="true">全程</button
+              ><button id="focus" aria-pressed="false">局部放大</button>
+            </div>
+          </div>
+          <div class="scope"><canvas id="scene" aria-label="訊號路徑動畫"></canvas></div>
+          <nav id="mini" aria-label="路徑位置"></nav>
+          <div class="legend">
+            <span><i class="cyan"></i> → 送出 prompt</span
+            ><span><i class="amber"></i> ← 回傳回答</span><span id="location"></span>
+          </div>
+        </section>
+        <section class="panel terminal">
+          <div class="panel-top">
+            <div>
+              <span class="terminal-symbol">›_</span>
+              <h2>家用電腦</h2>
+            </div>
+            <span id="state">待送出</span>
+          </div>
+          <form id="prompt-form">
+            <label for="prompt">提示文字</label
+            ><textarea id="prompt" maxlength="120" rows="2">天空為什麼是藍色的？</textarea
+            ><button class="send" type="submit">送出 prompt <kbd>Enter ↵</kbd></button>
+          </form>
+          <div class="answer">
+            <h3>螢幕上的回覆</h3>
+            <output id="reply"></output>
+          </div>
+          <div class="gpu-side">
+            <h3>資料中心 · 生成進度</h3>
+            <output id="generated"></output>
+          </div>
+        </section>
+      </div>
+      <section class="panel player">
+        <div class="player-head">
+          <div><b id="step-count"></b><strong id="step-name"></strong></div>
+          <label for="seek">教學慢動作 <output id="clock"></output></label>
+        </div>
+        <input
+          type="range"
+          id="seek"
+          min="0"
+          max="53"
+          step="0.02"
+          value="0"
+          aria-label="全程教學時間軸"
+        />
+        <div class="actions">
+          <div>
+            <button id="play" class="primary">▶ 播放</button><button id="prev">上一步</button
+            ><button id="next">下一步</button><button id="replay">↺ 重播</button>
+          </div>
+          <span>示意耗時 <output id="physical"></output></span>
+        </div>
+        <div id="steps" aria-label="跳至教學步驟"></div>
+      </section>
+      <div class="study">
+        <section class="panel inspect">
+          <div class="panel-top"><h2 id="detail-title"></h2></div>
+          <div class="pad">
+            <p id="detail-copy"></p>
+            <div id="experiment"></div>
+          </div>
+        </section>
+        <section class="panel timing">
+          <div class="panel-top">
+            <h2>等待時間分解</h2>
+            <small>示例 · ms</small>
+          </div>
+          <div class="pad">
+            <div id="bars"></div>
+            <p id="timing-summary"></p>
+            <div class="jumps">
+              <button id="jump-first">首個 token 產生</button
+              ><button id="jump-show">首段文字顯示</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <details class="panel">
+        <summary>模擬假設與技術資料來源</summary>
+        <div class="pad notes">
+          <p>
+            採用桌機 CPU 整合記憶體控制器與 PCIe 根複合體、晶片組提供 USB 的示例。Ethernet 與 Wi-Fi
+            使用 PCIe 網卡；家中基地台與路由器整合。光纖到府透過 ONT 接到電信商 OLT，再到 IP 骨幹。
+          </p>
+          <p>
+            計時從按下 Enter 開始，假設 DNS 已解析、TCP 與 TLS 1.3 連線已建立，應用層使用 HTTPS 與
+            SSE
+            文字串流。本例沿相同節點示範回程，實際去回程可能不同。所有毫秒值皆為教學假設。板上波形採理想化差動符號，局部的奈秒視窗放大顯示。
+          </p>
+          <p>
+            分詞採小型繁體中文示範詞表，依最長匹配切分，其餘按 Unicode
+            碼點處理。回答與候選分數由本機示例產生；自訂 prompt 使用固定教學回覆。輸入只留在瀏覽器。
+          </p>
+          <ul>
+            <li>
+              <a href="https://docs.kernel.org/core-api/dma-api-howto.html"
+                >Linux 核心文件 · DMA 與裝置記憶體存取 ↗</a
+              >
+            </li>
+            <li>
+              <a href="https://www.rfc-editor.org/rfc/rfc1812">RFC 1812 · IPv4 路由器與轉送 ↗</a>
+            </li>
+            <li><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446 · TLS 1.3 ↗</a></li>
+            <li>
+              <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html"
+                >WHATWG · Server-sent events ↗</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html"
+                >NVIDIA NCCL · 多 GPU 集合通訊與 AllReduce ↗</a
+              >
+            </li>
+            <li>
+              <a href="https://huggingface.co/docs/transformers/cache_explanation"
+                >Hugging Face · 解碼時的 KV cache ↗</a
+              >
+            </li>
+          </ul>
+        </div>
+      </details>
+      <noscript>請開啟 JavaScript，以操作訊號模擬器。</noscript>
+    </main>
+    <footer class="wrap">
+      <span>MASTER</span><a href="../index.html#topics">返回主題總覽 ↗</a>
+    </footer>
+  </body>
+</html>
