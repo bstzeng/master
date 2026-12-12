@@ -25,12 +25,12 @@ Patrick 的個人學習知識庫，目前包含二十三個主題：
 - 「小薯指揮官的 pstack 大冒險」：約 9 分鐘、15 段的可愛風 MP4 動畫解說，馬鈴薯總指揮「小薯」介紹 pstack（Cursor 外掛，也能裝在 Claude Code）的四層結構、/setup-pstack、/poteto-mode 的 7 個步驟、5 座島上的 23 本劇本與島上規則，並用修 bug 與新功能兩個例子走完整個流程，附中文語音旁白與字幕。
 - 「人體生命機制 3D 動畫圖書館」收錄 23 個模型，包含 6 個器官、12 個細胞與分子機制、5 個生殖與發育主題，可旋轉模型、分步播放與比較剖面。
 
-- 「電子訊號傳送模擬器」以 9 個步驟追蹤 prompt 經過主機板、有線或 Wi-Fi、光纖、資料中心與多 GPU 推論，直到回覆顯示。
+- 「電子訊號傳送模擬器」以第一人稱 3D 駕駛穿過 9 個階段，追蹤 prompt 經過主機板、有線或 Wi-Fi、光纖、資料中心與多 GPU 推論，直到回覆顯示。
 
 ## 頁面
 
 - `index.html`：主題總覽
-- `signal-simulator/index.html`：電子訊號傳送模擬器，包含雙探點波形、封包轉送、矩陣分工與串流時間軸。
+- `signal-simulator/index.html`：電子訊號傳送模擬器，可駛入 CPU 核心、半加器與 CMOS 反相器，包含雙探點波形、封包轉送、矩陣分工與串流時間軸。
 - `life-atlas/index.html`：人體生命機制 3D 動畫圖書館，支援觸控、鍵盤與單一機制深連結。
 - `python/index.html`：Python 課程總覽
 - `python/phase-1.html`、`python/phase-2.html`：兩階段大綱
